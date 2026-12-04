@@ -8,7 +8,7 @@
     "url": {{ .Site.BaseURL | absURL | safeHTML }},
     "name": "{{ .Site.Title | safeHTML }}",
     "description": "{{ with .Description }}{{ . }}{{ else }}{{if .IsPage}}{{ .Summary }}{{ else }}{{ with .Site.Params.description }}{{ . }}{{ end }}{{ end }}{{ end }}",
-    "inLanguage": "{{ .Site.LanguageCode }}",
+    "inLanguage": "{{ .Site.Language.Locale }}",
     "publisher": {
       "@type": "Person",
       "name": {{ .Site.Params.author }},
@@ -22,7 +22,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Article",
-      "inLanguage": "{{ .Site.LanguageCode }}",
+      "inLanguage": "{{ .Site.Language.Locale }}",
       "publisher": {
         "@type": "Person",
         "name": {{ .Site.Params.author }},

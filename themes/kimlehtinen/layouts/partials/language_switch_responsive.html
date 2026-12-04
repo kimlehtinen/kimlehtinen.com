@@ -1,13 +1,12 @@
-{{- $siteLanguages := partial "reverse-slice.html" .Site.Languages -}}
+{{- range hugo.Sites -}}
 <ul class="social-media">
-{{ range $siteLanguages }}
 <li class="social-media-link">
     <a
-    hreflang="{{ .LanguageCode }}"
-    lang="{{ .LanguageCode }}"
-    href="{{ .Params.Path  }}" >
-    {{ .LanguageName }}
+    hreflang="{{ .Language.LanguageCode }}"
+    lang="{{ .Language.LanguageCode }}"
+    href="{{ .Params.Path }}" >
+    {{ .Language.LanguageName }}
     </a>
 </li>
-{{ end }}
+{{- end -}}
 </ul>

@@ -1,9 +1,39 @@
-<section class="blog-post-item">
-    <a class="" href="{{ .Permalink }}">
-    {{ if gt .Weight 0 }}
-    <span class="">Featured</span>
+<article class="post-card">
+  <a class="post-card-link" href="{{ .RelPermalink }}">
+    <div class="post-card-body">
+      <div class="post-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+        <span class="post-meta-sep">·</span>
+        <span>{{ .ReadingTime }} {{ i18n "min_read" }}</span>
+        {{ if .Params.favorite }}
+        <span class="badge-favorite">
+          <i class="fas fa-star" aria-hidden="true"></i>
+          {{ i18n "favorite" }}
+        </span>
+        {{ end }}
+      </div>
+
+      <h3 class="post-card-title">{{ .Title }}</h3>
+
+      <p class="post-card-summary">
+        {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | strings.Truncate 180 }}{{ end }}
+      </p>
+
+      {{ with .Params.tags }}
+      <div class="post-tags">
+        {{ range . }}
+          {{ $label := . }}
+          {{ if eq (lower $label) "cpp" }}{{ $label = "C++" }}{{ end }}
+          <span class="tag-pill">{{ $label }}</span>
+        {{ end }}
+      </div>
+      {{ end }}
+    </div>
+
+    {{ with .Params.images }}
+    <div class="post-card-thumb">
+      <img src="{{ index . 0 }}" alt="{{ $.Title }}" loading="lazy">
+    </div>
     {{ end }}
-    <h3 class="">{{ .Title }}</h3>
-    <time class="">{{ .Date | time.Format ":date_medium" }}</time>
-   </a>
-</section>
+  </a>
+</article>

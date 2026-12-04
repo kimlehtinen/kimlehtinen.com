@@ -9,8 +9,8 @@ theme = 'kimlehtinen'
 title = "Kim Lehtinen"
 author = "Kim Lehtinen"
 
-copyright = "Copyright © 2025, Kim Lehtinen."
-languageCode = "en-US"
+copyright = "Copyright © 2026, Kim Lehtinen."
+locale = "en-US"
 
 # Generate a nice robots.txt for SEO
 enableRobotsTXT = true
@@ -19,9 +19,9 @@ enableRobotsTXT = true
   [languages.en]
     contentDir = 'content/en'
     disabled = false
-    languageCode = 'en-US'
-    languageDirection = 'ltr'
-    languageName = 'english'
+    locale = 'en-US'
+    direction = 'ltr'
+    label = 'english'
     title = 'Kim Lehtinen'
     weight = 1
 
@@ -66,7 +66,7 @@ enableRobotsTXT = true
     [languages.en.params]
       consent_enabled = false
       title = "Kim Lehtinen"
-      copyright = "Copyright &copy; 2025 - Kim Lehtinen"
+      copyright = "Copyright &copy; 2026 - Kim Lehtinen"
       #subtitle = 'Software, Cloud & Engineering'
       path = '/'
       name = 'Kim Lehtinen'
@@ -78,7 +78,7 @@ enableRobotsTXT = true
 
       [languages.en.params.pagination]
         disableAliases = true
-        pagerSize = 5
+        pagerSize = 10
         path = 'page'
 
       [languages.en.params.consent]
@@ -91,9 +91,9 @@ enableRobotsTXT = true
   [languages.fi]
     contentDir = 'content/fi'
     disabled = false
-    languageCode = 'fi-FI'
-    languageDirection = 'ltr'
-    languageName = 'suomi'
+    locale = 'fi-FI'
+    direction = 'ltr'
+    label = 'suomi'
     title = 'Kim Lehtinen'
     weight = 2
     [languages.fi.menu]
@@ -134,7 +134,7 @@ enableRobotsTXT = true
       title = "Kim Lehtinen"
       author = "Kim Lehtinen"
       siteimage = "/images/kimlehtinen.jpg"
-      copyright = "Copyright &copy; 2025 - Kim Lehtinen"
+      copyright = "Copyright &copy; 2026 - Kim Lehtinen"
       #subtitle = 'Software, Cloud & Engineering'
       path = '/fi'
       name = 'Kim Lehtinen'
@@ -143,7 +143,7 @@ enableRobotsTXT = true
       bio = 'Hei! Olen Kim Lehtinen, ohjelmistokehittäjä, joka pyrkii parantamaan maailmaa teknologian avulla. Työskentelen pääasiassa backend- ja pilviteknologioiden parissa, ja suurin osa kokemuksestani on teollisuusalalta. Autan yrityksiä saavuttamaan kilpailuetua ohjelmistojen, automaation ja pilvipalveluiden avulla.'
       [languages.fi.params.pagination]
         disableAliases = true
-        pagerSize = 5
+        pagerSize = 10
         path = 'page'
       [languages.fi.params.consent]
         [[languages.fi.params.consent.services]]
@@ -155,9 +155,9 @@ enableRobotsTXT = true
   [languages.sv]
     contentDir = 'content/sv'
     disabled = false
-    languageCode = 'sv-SE'
-    languageDirection = 'ltr'
-    languageName = 'svenska'
+    locale = 'sv-SE'
+    direction = 'ltr'
+    label = 'svenska'
     title = 'Kim Lehtinen'
     weight = 2
     [languages.sv.menu]
@@ -197,7 +197,7 @@ enableRobotsTXT = true
       title = "Kim Lehtinen"
       author = "Kim Lehtinen"
       siteimage = "/images/kimlehtinen.jpg"
-      copyright = "Copyright &copy; 2025 - Kim Lehtinen"
+      copyright = "Copyright &copy; 2026 - Kim Lehtinen"
       #subtitle = 'Software, Cloud & Engineering'
       path = '/sv'
       name = 'Kim Lehtinen'
@@ -206,7 +206,7 @@ enableRobotsTXT = true
       bio = 'Hej! Jag är Kim Lehtinen, en mjukvaruingenjör som försöker göra världen till en bättre plats genom teknologi. Jag arbetar främst med backend- och molnteknologier, och största delen av min erfarenhet är inom industrisektorn. Jag hjälper företag att få konkurrensfördelar genom mjukvara, automation och molntjänster.'
       [languages.sv.params.pagination]
         disableAliases = true
-        pagerSize = 5
+        pagerSize = 10
         path = 'page'
       [languages.sv.params.consent]
         [[languages.sv.params.consent.services]]
@@ -215,9 +215,17 @@ enableRobotsTXT = true
           is_functional = false
           script_file = "ga.js"
 
-# Generate "Bearblog"-like URLs !only!, see https://bearblog.dev/.
-disableKinds = ["taxonomy"]
-ignoreErrors = ["error-disable-taxonomy"]
+# Enable category & tag taxonomy pages for SEO
+[markup]
+  [markup.highlight]
+    style = "github-dark"
+    lineNos = false
+    noClasses = true
+    guessSyntax = true
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
 [permalinks]
   blog = "/:slug/"
   tags = "/tag/:slug"
@@ -251,7 +259,7 @@ ignoreErrors = ["error-disable-taxonomy"]
   # opengraph structured data template.
   # See https://ogp.me/ and https://gohugo.io/templates/internal#open-graph.
   title = "Kim Lehtinen"
-  copyright = "Copyright &copy; 2025 - Kim Lehtinen"
+  copyright = "Copyright &copy; 2026 - Kim Lehtinen"
   # This theme will, by default, inject a made-with-line at the bottom of the page.
   # You can turn it off, but we would really appreciate if you don’t :-).
   hideMadeWithLine = true

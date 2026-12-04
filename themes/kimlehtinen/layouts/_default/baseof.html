@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en-US{{ end }}">
+<html lang="{{ with .Site.Language.Locale }}{{ . }}{{ else }}en-US{{ end }}">
 
 <head>
   <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
@@ -21,26 +21,26 @@
   {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
   {{ end -}}
 
-  <!-- A partial to be overwritten by the user.
-  Simply place a custom_head.html into
-  your local /layouts/partials-directory -->
   {{- partial "custom_head.html" . -}}
 </head>
 
-<body>
+<body data-copy="{{ i18n "copy" }}" data-copied="{{ i18n "copied" }}">
+  {{ if and .IsPage (eq .Type "blog") }}
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  {{ end }}
+
   <header id="site-header">
     {{- partial "header.html" . -}}
   </header>
-  <main>
+
+  <main id="main-content">
     {{- block "main" . }}{{- end }}
   </main>
-  <footer id="#site-footer">
+
+  <footer id="site-footer">
     {{- partial "footer.html" . -}}
   </footer>
 
-  <!-- A partial to be overwritten by the user.
-  Simply place a custom_body.html into
-  your local /layouts/partials-directory -->
   {{- partial "custom_body.html" . -}}
 
   {{ if .Site.Params.consent_enabled }}
@@ -48,6 +48,5 @@
   {{ end }}
 
   {{ partial "custom_script.html" . }}
-
 </body>
 </html>

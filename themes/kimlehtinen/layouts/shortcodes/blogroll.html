@@ -1,29 +1,78 @@
-{{ $blogroll := (index .Site.Data "blogroll") }}
+{{ $blogroll := (index hugo.Data "blogroll") }}
 {{ $lang := .Site.Language.Lang }}
 {{ if $blogroll }}
-<div class="blogroll">
-        {{ $blogs := $blogroll.blogs}}
-        {{ $blogs = sort $blogs (printf "%s.title" $lang) }}
-        <ul>
-        {{ range $blog := $blogs }}
-            {{ $blogItem := index $blog $lang }}
-            {{ if $blogItem }}
-                {{ $post := index $blogItem.posts 0 }}
-                <li>
-                    <a href="{{ $blogItem.blog_url }}" target="_blank">
-                        {{ if ne $blogItem.title $blogItem.author }}
-                            {{ $blogItem.title }} ({{ $blogItem.author }})
-                        {{ else }}
-                            {{ $blogItem.title }}
-                        {{ end }}
-                    </a>
-                    <ul>
-                    <li>{{ i18n "post" }}: <a href="{{ $post.url }}" target="_blank">{{ $post.title }}</a></li>
-                    <li>{{ i18n "categories" }}: {{ range $index, $category := $blogItem.categories }}{{ if gt $index 0 }}, {{ end }}{{ $category }}{{ end }}</li>
-                    </ul>
-                </li>
-            {{ end }}
+  {{ $blogs := sort $blogroll.blogs (printf "%s.title" $lang) }}
+  {{ $uniqueCategories := slice }}
+  {{ range $blog := $blogs }}
+    {{ $blogItem := index $blog $lang }}
+    {{ if $blogItem }}
+      {{ range $blogItem.categories }}
+        {{ if not (in $uniqueCategories .) }}
+          {{ $uniqueCategories = $uniqueCategories | append . }}
         {{ end }}
-        </ul>
-</div>
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  {{ $uniqueCategories = sort $uniqueCategories }}
+
+  <section class="blogroll-section">
+    {{ if gt (len $uniqueCategories) 0 }}
+    <div class="filter-bar" role="group" aria-label="Filter blogs by category" data-filter-group="blogroll">
+      <button type="button" class="filter-pill is-active" data-filter="all">{{ i18n "all" }}</button>
+      {{ range $uniqueCategories }}
+      <button type="button" class="filter-pill" data-filter="{{ lower . }}">{{ . }}</button>
+      {{ end }}
+    </div>
+    {{ end }}
+
+    <div class="blogroll-grid" data-filter-list="blogroll">
+      {{ range $blog := $blogs }}
+        {{ $blogItem := index $blog $lang }}
+        {{ if $blogItem }}
+          {{ $post := index $blogItem.posts 0 }}
+          {{ $catSlugs := slice }}
+          {{ range $blogItem.categories }}
+            {{ $catSlugs = $catSlugs | append (lower .) }}
+          {{ end }}
+          <article class="blogroll-card" data-filter-item="blogroll" data-tags="{{ delimit $catSlugs "|" }}">
+            <div class="blogroll-card-head">
+              <div>
+                <a class="blogroll-card-title" href="{{ $blogItem.blog_url }}" target="_blank" rel="noopener noreferrer">
+                  <span>{{ $blogItem.title }}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </a>
+                {{ if ne $blogItem.title $blogItem.author }}
+                <span class="blogroll-card-author">{{ $blogItem.author }}</span>
+                {{ end }}
+              </div>
+            </div>
+
+            {{ with $blogItem.description }}
+            <p class="blogroll-card-desc">{{ . }}</p>
+            {{ end }}
+
+            {{ if $post }}
+            <div class="blogroll-rec">
+              <span class="blogroll-rec-label">{{ i18n "recommended_post" }}</span>
+              <a class="blogroll-rec-link" href="{{ $post.url }}" target="_blank" rel="noopener noreferrer">
+                <span>{{ $post.title }}</span>
+              </a>
+            </div>
+            {{ end }}
+
+            {{ with $blogItem.categories }}
+            <div class="blogroll-tags">
+              {{ range . }}
+              <span class="tag-pill">{{ . }}</span>
+              {{ end }}
+            </div>
+            {{ end }}
+          </article>
+        {{ end }}
+      {{ end }}
+    </div>
+  </section>
 {{ end }}

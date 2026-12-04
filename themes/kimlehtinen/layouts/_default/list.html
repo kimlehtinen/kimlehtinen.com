@@ -1,51 +1,108 @@
 {{ define "main" }}
-<content>
-  {{ if .Data.Singular }}
-  {{ $title := .Title }}
+{{ $pagerSize := site.Params.pagination.pagerSize | default 10 }}
 
-  {{ if eq $title "cpp" }}
-  {{ $title = "C++" }}
-  {{ end }}
-  <h3 style="margin-bottom:0">Filtering for "{{ $title }}"</h3>
-  <small>
-    <a href="{{ "blog" | relURL }}">Remove filter</a>
-  </small>
+<div class="container">
+  {{ if eq .Kind "taxonomy" }}
+    {{/* /tags/ or /categories/ index page */}}
+    <section class="page-header">
+      <a href="{{ "blog/" | relLangURL }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </svg>
+        <span>{{ i18n "back_to_blog" }}</span>
+      </a>
+      <div class="page-title-row">
+        <h1 class="page-title">{{ .Title }}</h1>
+        <span class="count-badge">{{ len .Data.Terms }}</span>
+      </div>
+    </section>
+
+    <div class="taxonomy-grid">
+      {{ range .Data.Terms.Alphabetical }}
+        {{ $termTitle := .Page.Title }}
+        {{ if eq (lower $termTitle) "cpp" }}{{ $termTitle = "C++" }}{{ end }}
+        <a href="{{ .Page.RelPermalink }}" class="taxonomy-card">
+          <span class="taxonomy-card-name">{{ $termTitle }}</span>
+          <span class="count-badge">{{ .Count }}</span>
+        </a>
+      {{ end }}
+    </div>
+
+  {{ else if eq .Kind "term" }}
+    {{/* /tag/<slug>/ or /category/<slug>/ page */}}
+    {{ $termTitle := .Title }}
+    {{ if eq (lower $termTitle) "cpp" }}{{ $termTitle = "C++" }}{{ end }}
+    {{ $termCount := len .Pages }}
+
+    <section class="page-header">
+      <a href="{{ "blog/" | relLangURL }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path>
+          <path d="M19 12H5"></path>
+        </svg>
+        <span>{{ i18n "back_to_blog" }}</span>
+      </a>
+      <div class="page-title-row">
+        <h1 class="page-title">{{ if eq .Data.Singular "tag" }}#{{ end }}{{ $termTitle }}</h1>
+        <span class="count-badge">
+          {{ $termCount }} {{ if eq $termCount 1 }}{{ i18n "posts_count_singular" }}{{ else }}{{ i18n "posts_count_plural" }}{{ end }}
+        </span>
+      </div>
+    </section>
+
+    {{ $paginator := .Paginate .Pages $pagerSize }}
+    <div class="posts-stack">
+      {{ range $paginator.Pages }}
+        {{ partial "blog-post-item.html" . }}
+      {{ else }}
+        <p>{{ i18n "no_posts" }}</p>
+      {{ end }}
+    </div>
+    {{ template "_internal/pagination.html" . }}
+
   {{ else }}
-  <h1>{{ .Title }}</h1>
-  {{ end }}
-
-  {{ if .Data.Singular }}
-
-    {{ range .Pages }}
-      {{ partial "blog-post-item.html" . }}
-    {{ else }}
-      <p>
-        {{ i18n "no_posts" }}
-      </p>
-    {{ end }}
-    {{ template "_internal/pagination.html" . }}
-  {{else}}
+    {{/* /blog/ main listing page */}}
     {{ $pages := where site.RegularPages "Type" "blog" }}
-    {{ $paginator := .Paginate $pages 5 }}
-      
-    {{ range $paginator.Pages }}
-      {{ partial "blog-post-item.html" . }}
-    {{ else }}
-      <p>
-        {{ i18n "no_posts" }}
-      </p>
-    {{ end }}
-    {{ template "_internal/pagination.html" . }}
-  <div class="taxonomies-list">
-    <small>
-      <div>
-        {{ range .Site.Taxonomies.tags }}
-        <a href="{{ .Page.Permalink }}">#{{ .Page.Title }}</a>&nbsp;
+    {{ $totalPosts := len $pages }}
+
+    <section class="page-header">
+      <div class="page-title-row">
+        <h1 class="page-title">{{ .Title }}</h1>
+        {{ if gt $totalPosts 0 }}
+        <span class="count-badge">
+          {{ $totalPosts }} {{ if eq $totalPosts 1 }}{{ i18n "posts_count_singular" }}{{ else }}{{ i18n "posts_count_plural" }}{{ end }}
+        </span>
         {{ end }}
       </div>
-    </small>
-  </div>
+      <p class="page-subtitle">{{ i18n "blog_subtitle" }}</p>
+    </section>
+
+    {{/* Real SEO links to category & tag pages */}}
+    {{ if or (gt (len .Site.Taxonomies.categories) 0) (gt (len .Site.Taxonomies.tags) 0) }}
+    <nav class="filter-bar" aria-label="Browse by category or tag">
+      <a href="{{ "blog/" | relLangURL }}" class="filter-pill is-active" aria-current="page">{{ i18n "all" }}</a>
+      {{ range .Site.Taxonomies.categories.Alphabetical }}
+        <a href="{{ .Page.RelPermalink }}" class="filter-pill">{{ .Page.Title }}</a>
+      {{ end }}
+      {{ range .Site.Taxonomies.tags.Alphabetical }}
+        {{ $tagTitle := .Page.Title }}
+        {{ if eq (lower $tagTitle) "cpp" }}{{ $tagTitle = "C++" }}{{ end }}
+        <a href="{{ .Page.RelPermalink }}" class="filter-pill">#{{ $tagTitle }}</a>
+      {{ end }}
+    </nav>
     {{ end }}
 
-</content>
+    {{ $paginator := .Paginate $pages $pagerSize }}
+    <div class="posts-stack">
+      {{ range $paginator.Pages }}
+        {{ partial "blog-post-item.html" . }}
+      {{ else }}
+        <p>{{ i18n "no_posts" }}</p>
+      {{ end }}
+    </div>
+
+    {{ template "_internal/pagination.html" . }}
+  {{ end }}
+</div>
 {{ end }}

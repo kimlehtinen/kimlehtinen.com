@@ -1,9 +1,66 @@
-<nav class="sitetitle-nav">
-<a href="{{ .Site.Home.RelPermalink }}" id="site-title" class="title">
-  {{ .Site.Title }}
-</a>
-{{ partial "language_switch.html" . }}
-</nav>
+<div class="container header-inner">
+  <a href="{{ .Site.Home.RelPermalink }}" id="site-title" class="site-brand">
+    <span class="brand-mark" aria-hidden="true">KL</span>
+    <span>{{ .Site.Title }}</span>
+  </a>
 
-<nav class="topnav" id="myTopnav">{{- partial "nav.html" . -}}</nav>
-<hr class="navbar-divider">
+  <nav class="nav-desktop" aria-label="Main navigation">
+    {{- partial "nav.html" . -}}
+  </nav>
+
+  <div class="header-controls">
+    {{ partial "language_switch.html" . }}
+
+    <button
+      type="button"
+      class="icon-btn theme-toggle"
+      id="theme-toggle"
+      aria-label="{{ i18n "toggle_theme" }}"
+      title="{{ i18n "toggle_theme" }}">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="icon-btn mobile-menu-btn"
+      id="mobile-menu-toggle"
+      aria-controls="mobile-drawer"
+      aria-expanded="false"
+      aria-label="{{ i18n "toggle_menu" }}">
+      <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="7" x2="20" y2="7"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="17" x2="20" y2="17"></line>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="mobile-drawer" id="mobile-drawer">
+  <div class="container">
+    <nav class="mobile-nav-list" aria-label="Mobile navigation">
+      {{- partial "nav.html" . -}}
+    </nav>
+    <div class="mobile-drawer-footer">
+      {{ partial "language_switch.html" . }}
+      {{ partial "social.html" . }}
+    </div>
+  </div>
+</div>

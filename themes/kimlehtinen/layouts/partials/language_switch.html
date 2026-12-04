@@ -1,11 +1,21 @@
-{{- $siteLanguages := partial "reverse-slice.html" .Site.Languages -}}
-
-{{ range $siteLanguages }}
-<a
-class="split language-switch-desktop"
-hreflang="{{ .LanguageCode }}"
-lang="{{ .LanguageCode }}"
-href="{{ .Params.Path  }}" >
-{{ .LanguageName }}
-</a>
+{{ $currentLang := .Site.Language.Lang }}
+{{ $translations := dict }}
+{{ range .AllTranslations }}
+  {{ $translations = merge $translations (dict .Lang .RelPermalink) }}
 {{ end }}
+<div class="lang-switcher" role="navigation" aria-label="Language switcher">
+  {{- range hugo.Sites -}}
+    {{ $lang := .Language.Lang }}
+    {{ $targetURL := index $translations $lang | default .Params.Path }}
+    {{ $isActive := eq $lang $currentLang }}
+    <a
+      class="lang-pill{{ if $isActive }} is-active{{ end }}"
+      hreflang="{{ .Language.Locale }}"
+      lang="{{ .Language.Locale }}"
+      href="{{ $targetURL }}"
+      title="{{ .Language.Label }}"
+      {{ if $isActive }}aria-current="true"{{ end }}>
+      {{ $lang }}
+    </a>
+  {{- end -}}
+</div>

@@ -1,37 +1,125 @@
 {{ define "main" }}
-
-<div class="info-card">
-  <div class="image">
-    <img src="{{ site.Params.siteimage }}">
-  </div>
-  <div class="paragraph">
-    {{ site.Params.bio | default (print `A personal blog by `
-      site.Params.name) }}
-  </div>
-</div>
-
-{{ .Content }}
-
 {{ $latestPosts := first 3 (where .Site.RegularPages "Type" "blog") }}
-{{ if $latestPosts}}
-<h2 class="featured-posts-title">
-  <i class="fas fa-newspaper"></i>
-  {{ i18n "latest_posts" }}
-</h2>
-{{ end }}
-{{ range $latestPosts }}
-    {{ partial "blog-post-item-featured.html" . }}
-{{ end }}
-
 {{ $favoritePosts := first 3 (where .Site.RegularPages "Params.favorite" true) }}
-{{ if $favoritePosts }}
-<h2 class="featured-posts-title">
-  <i class="fas fa-star"></i>
-  {{ i18n "favorite_posts" }}
-</h2>
-{{ end }}
-{{ range $favoritePosts }}
-  {{ partial "blog-post-item-featured.html" . }}
-{{ end }}
+{{ $blogMenu := where .Site.Menus.main "Identifier" "blog" }}
+{{ $aboutMenu := where .Site.Menus.main "Identifier" "about" }}
 
+<div class="container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-avatar-wrap">
+        <img
+          src="{{ site.Params.siteimage }}"
+          alt="{{ site.Params.name }}"
+          class="hero-avatar"
+          width="148"
+          height="148">
+      </div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+          <span>{{ i18n "hero_eyebrow" }}</span>
+        </div>
+        <h1 class="hero-title">{{ site.Params.name }}</h1>
+        <p class="hero-bio">
+          {{ site.Params.bio | default (print `A personal blog by ` site.Params.name) }}
+        </p>
+        <div class="hero-actions">
+          {{ if gt (len $blogMenu) 0 }}
+            {{ $blogItem := index $blogMenu 0 }}
+            <a href="{{ $blogItem.URL }}" class="btn btn-primary">
+              <span>{{ i18n "read_blog" }}</span>
+              <svg class="arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          {{ else if gt (len $aboutMenu) 0 }}
+            {{ $aboutItem := index $aboutMenu 0 }}
+            <a href="{{ $aboutItem.URL }}" class="btn btn-primary">
+              <span>{{ i18n "about_me" }}</span>
+              <svg class="arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          {{ end }}
+          {{ partial "social.html" . }}
+        </div>
+      </div>
+    </div>
+
+    {{ if .Content }}
+    <div class="home-callout">
+      <span class="home-callout-icon" aria-hidden="true">
+        <i class="fa-solid fa-earth-europe"></i>
+      </span>
+      <div class="home-callout-body">
+        {{ .Content }}
+      </div>
+    </div>
+    {{ end }}
+  </section>
+
+  <!-- Latest Posts -->
+  {{ if $latestPosts }}
+  <section class="home-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-title-icon" aria-hidden="true">
+          <i class="fas fa-newspaper"></i>
+        </span>
+        <span>{{ i18n "latest_posts" }}</span>
+      </h2>
+      <a href="{{ "blog/" | relLangURL }}" class="section-link">
+        <span>{{ i18n "view_all_posts" }}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+    <div class="posts-stack">
+      {{ range $latestPosts }}
+        {{ partial "blog-post-item-featured.html" . }}
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  <!-- Favorite Posts -->
+  {{ if $favoritePosts }}
+  <section class="home-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-title-icon is-amber" aria-hidden="true">
+          <i class="fas fa-star"></i>
+        </span>
+        <span>{{ i18n "favorite_posts" }}</span>
+      </h2>
+    </div>
+    <div class="favorites-grid">
+      {{ range $favoritePosts }}
+        {{ $postTitle := .Title }}
+        <a href="{{ .RelPermalink }}" class="favorite-card">
+          {{ with .Params.images }}
+          <div class="favorite-card-media">
+            <img src="{{ index . 0 }}" alt="{{ $postTitle }}" loading="lazy">
+          </div>
+          {{ end }}
+          <div class="favorite-card-body">
+            <h3 class="favorite-card-title">{{ .Title }}</h3>
+            <div class="favorite-card-meta">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+              <span class="post-meta-sep">·</span>
+              <span>{{ .ReadingTime }} {{ i18n "min_read" }}</span>
+            </div>
+          </div>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+</div>
 {{ end }}

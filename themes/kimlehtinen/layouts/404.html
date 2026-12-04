@@ -1,6 +1,14 @@
-{{ define "title" }}404{{ end }}
+{{ define "title" }}404 | {{ .Site.Title }}{{ end }}
 
 {{ define "main" }}
-<h1>404</h1>
-<h2>ʕノ•ᴥ•ʔノ ︵ ┻━┻</h2>
+<div class="container">
+  <section class="not-found">
+    <div class="not-found-code">404</div>
+    <p class="not-found-kaomoji" aria-hidden="true">ʕノ•ᴥ•ʔノ ︵ ┻━┻</p>
+    <p class="not-found-text">{{ i18n "not_found_message" }}</p>
+    <a href="{{ .Site.Home.RelPermalink }}" class="btn btn-primary">
+      <span>{{ i18n "back_home" }}</span>
+    </a>
+  </section>
+</div>
 {{ end }}

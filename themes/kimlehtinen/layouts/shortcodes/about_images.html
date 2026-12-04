@@ -1,2 +1,2 @@
-{{ $images := (index .Site.Data "about_images").images }}
+{{ $images := (index hugo.Data "about_images").images }}
 {{ partial "image_slideshow_gallery.html" (dict "images" $images "lang" .Site.Language.Lang) }}

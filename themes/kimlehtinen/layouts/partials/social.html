@@ -1,23 +1,23 @@
-<ul class="social-media">
-    {{ if .Site.Params.Social.rss }}
-    <li><a class="social-media-link" href="{{ .Site.Params.Social.rss }}"><i class="fa-solid fa-rss fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.github }}
-    <li><a class="social-media-link" href="https://github.com/{{ .Site.Params.Social.github }}"><i class="fab fa-github fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.linkedin }}
-    <li><a class="social-media-link" href="https://www.linkedin.com/in/{{ .Site.Params.Social.linkedin }}"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.twitter }}
-    <li><a class="social-media-link" href="https://twitter.com/{{ .Site.Params.Social.twitter }}"><i class="fab fa-x-twitter fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.bluesky }}
-    <li><a class="social-media-link" href="https://bsky.app/profile/{{ .Site.Params.Social.bluesky }}"><i class="fab fa-bluesky fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.facebook }}
-    <li><a class="social-media-link" href="https://www.facebook.com/{{ .Site.Params.Social.facebook }}"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
-    {{ if .Site.Params.Social.instagram }}
-    <li><a class="social-media-link" href="https://instagram.com/{{ .Site.Params.Social.instagram }}"><i class="fab fa-instagram fa-lg" aria-hidden="true"></i></a></li>
-    {{ end }}
+<ul class="social-links" aria-label="Social links">
+  {{ if .Site.Params.Social.github }}
+  <li><a href="https://github.com/{{ .Site.Params.Social.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.linkedin }}
+  <li><a href="https://www.linkedin.com/in/{{ .Site.Params.Social.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.bluesky }}
+  <li><a href="https://bsky.app/profile/{{ .Site.Params.Social.bluesky }}" target="_blank" rel="noopener noreferrer" aria-label="Bluesky" title="Bluesky"><i class="fab fa-bluesky" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.twitter }}
+  <li><a href="https://twitter.com/{{ .Site.Params.Social.twitter }}" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X (Twitter)"><i class="fab fa-x-twitter" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.facebook }}
+  <li><a href="https://www.facebook.com/{{ .Site.Params.Social.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.instagram }}
+  <li><a href="https://instagram.com/{{ .Site.Params.Social.instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a></li>
+  {{ end }}
+  {{ if .Site.Params.Social.rss }}
+  <li><a href="{{ .Site.Params.Social.rss }}" aria-label="RSS Feed" title="RSS Feed"><i class="fa-solid fa-rss" aria-hidden="true"></i></a></li>
+  {{ end }}
 </ul>

@@ -1,33 +1,110 @@
 {{ define "main" }}
-<article>
-  <header>
-    <h1>{{ .Title }}</h1>
-    {{ if eq .Type "blog" }}{{ if not .Params.menu }}
-    <p>
-      <i>
-        <time datetime='{{ .Date.Format "2006-01-02" }}' pubdate>
-          {{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}
-        </time>
-      </i>
-    </p>
-    {{ $images := .Params.images }}
-    {{ if $images }}
-    {{ $firstImage := index $images 0 }}
-    <div class="featured-image-container">
-      <img src="{{ $firstImage }}" class="featured-image">
-    </div>
+{{ $isBlog := and (eq .Type "blog") (not .Params.menu) }}
+
+<div class="container">
+  <article class="article-shell">
+    {{ if $isBlog }}
+    <a href="{{ "blog/" | relLangURL }}" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 19-7-7 7-7"></path>
+        <path d="M19 12H5"></path>
+      </svg>
+      <span>{{ i18n "back_to_blog" }}</span>
+    </a>
     {{ end }}
-    {{ end }}{{ end }}
-  </header>
-  <section class="post-content">
-    {{ .Content }}
-  </section>
-  <footer class="post-footer">
-    <p>
-      {{ range (.GetTerms "tags") }}
-      <a href="{{ .Permalink }}">#{{ .LinkTitle }}</a>
+
+    <header class="article-header">
+      {{ if $isBlog }}
+        {{ $categories := .GetTerms "categories" }}
+        {{ $tags := .GetTerms "tags" }}
+        {{ if or $categories $tags }}
+        <div class="article-tags-top">
+          {{ range $categories }}
+            <a href="{{ .RelPermalink }}" class="tag-pill tag-pill-category">{{ .LinkTitle }}</a>
+          {{ end }}
+          {{ range $tags }}
+            {{ $label := .LinkTitle }}
+            {{ if eq (lower $label) "cpp" }}{{ $label = "C++" }}{{ end }}
+            <a href="{{ .RelPermalink }}" class="tag-pill">#{{ $label }}</a>
+          {{ end }}
+        </div>
+        {{ end }}
       {{ end }}
-    </p>
-  </footer>
-</article>
+
+      <h1 class="article-title">{{ .Title }}</h1>
+
+      {{ if $isBlog }}
+        <div class="article-meta-bar">
+          <div class="article-author">
+            <img src="{{ site.Params.siteimage }}" alt="{{ site.Params.author }}" width="28" height="28">
+            <span>{{ site.Params.author }}</span>
+          </div>
+          <div class="article-meta-details">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">
+              {{ .Date.Format (default "02 Jan, 2006" .Site.Params.dateFormat) }}
+            </time>
+            <span class="post-meta-sep">·</span>
+            <span>{{ .ReadingTime }} {{ i18n "min_read" }}</span>
+          </div>
+        </div>
+
+        {{ with .Params.images }}
+        {{ $firstImage := index . 0 }}
+        <div class="featured-image-container">
+          <img src="{{ $firstImage }}" alt="{{ $.Title }}" class="featured-image">
+        </div>
+        {{ end }}
+      {{ else if .Description }}
+        <p class="page-subtitle">{{ .Description }}</p>
+      {{ end }}
+    </header>
+
+    <section class="prose post-content">
+      {{ .Content }}
+    </section>
+
+    {{ if $isBlog }}
+    <footer class="article-footer">
+      {{ with .GetTerms "tags" }}
+      <div class="post-tags">
+        {{ range . }}
+          {{ $label := .LinkTitle }}
+          {{ if eq (lower $label) "cpp" }}{{ $label = "C++" }}{{ end }}
+          <a href="{{ .RelPermalink }}" class="tag-pill">#{{ $label }}</a>
+        {{ end }}
+      </div>
+      {{ end }}
+
+      <div class="author-card">
+        <img src="{{ site.Params.siteimage }}" alt="{{ site.Params.author }}" class="author-card-avatar" width="60" height="60">
+        <div class="author-card-info">
+          <p class="author-card-name">{{ site.Params.author }}</p>
+          <p class="author-card-bio">{{ site.Params.bio }}</p>
+        </div>
+        {{ partial "social.html" . }}
+      </div>
+
+      {{ if or .PrevInSection .NextInSection }}
+      <nav class="post-nav-grid" aria-label="Adjacent posts">
+        {{ with .PrevInSection }}
+        <a href="{{ .RelPermalink }}" class="post-nav-card is-prev">
+          <span class="post-nav-label">← {{ i18n "previous_post" }}</span>
+          <span class="post-nav-title">{{ .Title }}</span>
+        </a>
+        {{ else }}
+        <div></div>
+        {{ end }}
+
+        {{ with .NextInSection }}
+        <a href="{{ .RelPermalink }}" class="post-nav-card is-next">
+          <span class="post-nav-label">{{ i18n "next_post" }} →</span>
+          <span class="post-nav-title">{{ .Title }}</span>
+        </a>
+        {{ end }}
+      </nav>
+      {{ end }}
+    </footer>
+    {{ end }}
+  </article>
+</div>
 {{ end }}

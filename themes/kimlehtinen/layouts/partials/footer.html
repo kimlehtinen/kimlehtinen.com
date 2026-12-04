@@ -1,20 +1,46 @@
-<div class="footer-container">
-<ul class="site-links">
-    {{ range .Site.Menus.footer }}
-    <li><a href="{{ .URL }}">{{ .Name }}</a></li>
-    {{ end }}
-</ul>
+{{ $currentLang := .Site.Language.Lang }}
+{{ $translations := dict }}
+{{ range .AllTranslations }}
+  {{ $translations = merge $translations (dict .Lang .RelPermalink) }}
+{{ end }}
 
-<ul class="privacy-links">
-    {{ if .Site.Params.consent_enabled }}
-    <li><a href="{{ printf "%s" (i18n "privacy.privacy_policy_link") }}">{{ i18n "privacy.privacy_policy" }}</a></li>
-    <li><a href="{{ printf "%s" (i18n "privacy.cookie_policy_link") }}">{{ i18n "privacy.cookie_policy" }}</a></li>
-    <li><a class="manage-consent" href="#manage-consent">{{ i18n "privacy.manage_consent" }}</a></li>
-    <li><a href="#" onclick="eraseCookie('consent-settings'); location.reload();">{{ i18n "privacy.reset_cookies" }}</a></li>
-    {{ end }}
-    <li><a href="/license">{{ i18n "license" }}</a></li>
-</ul>
+<div class="container">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <p class="footer-brand-name">{{ .Site.Title }}</p>
+      <p class="footer-brand-tagline">{{ i18n "hero_eyebrow" }}</p>
+      {{ partial "social.html" . }}
+    </div>
 
+    <div class="footer-nav-groups">
+      <ul class="footer-links">
+        {{ range .Site.Menus.footer }}
+        <li><a href="{{ .URL }}">{{ .Name }}</a></li>
+        {{ end }}
+      </ul>
+
+      <ul class="footer-links">
+        {{ if .Site.Params.consent_enabled }}
+        <li><a href="{{ printf "%s" (i18n "privacy.privacy_policy_link") }}">{{ i18n "privacy.privacy_policy" }}</a></li>
+        <li><a href="{{ printf "%s" (i18n "privacy.cookie_policy_link") }}">{{ i18n "privacy.cookie_policy" }}</a></li>
+        <li><a class="manage-consent" href="#manage-consent">{{ i18n "privacy.manage_consent" }}</a></li>
+        <li><a href="#" onclick="eraseCookie('consent-settings'); location.reload();">{{ i18n "privacy.reset_cookies" }}</a></li>
+        {{ end }}
+        <li><a href="/license/">{{ i18n "license" }}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copyright">{{ .Site.Params.copyright | safeHTML }}</p>
+    <div class="footer-lang-links">
+      {{- range hugo.Sites -}}
+        {{ $lang := .Language.Lang }}
+        {{ $targetURL := index $translations $lang | default .Params.Path }}
+        <a href="{{ $targetURL }}" hreflang="{{ .Language.Locale }}" lang="{{ .Language.Locale }}"{{ if eq $lang $currentLang }} class="is-active"{{ end }}>
+          {{ .Language.Label }}
+        </a>
+      {{- end -}}
+    </div>
+  </div>
 </div>
-
-<p>{{ .Site.Params.copyright | safeHTML }}</p>

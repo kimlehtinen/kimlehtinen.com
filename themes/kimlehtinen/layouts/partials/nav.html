@@ -1,12 +1,17 @@
-<a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+{{ $currentPage := . }}
 {{ range .Site.Menus.main }}
-<a href="{{ .URL }}">{{ .Name }}</a>
+  {{ $itemURL := strings.TrimSuffix "/" .URL }}
+  {{ $currentURL := strings.TrimSuffix "/" $currentPage.RelPermalink }}
+  {{ $isHomeItem := eq .Identifier "home" }}
+  {{ $isActive := false }}
+  {{ if $isHomeItem }}
+    {{ $isActive = $currentPage.IsHome }}
+  {{ else if eq .Identifier "blog" }}
+    {{ $isActive = or (eq $currentURL $itemURL) (eq $currentPage.Type "blog") }}
+  {{ else }}
+    {{ $isActive = eq $currentURL $itemURL }}
+  {{ end }}
+  <a href="{{ .URL }}" class="nav-link{{ if $isActive }} is-active{{ end }}"{{ if $isActive }} aria-current="page"{{ end }}>
+    {{ .Name }}
+  </a>
 {{ end }}
-
-
-{{ partial "social_nav.html" . }}
-
-<a href="javascript:void(0);" class="icon" onclick="onNavbarHamburgerMenuClick()">
-    <i class="fa fa-bars"></i>
-</a>
-
