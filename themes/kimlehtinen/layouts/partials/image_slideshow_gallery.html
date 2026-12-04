@@ -1,7 +1,17 @@
 {{ $length := len .images }}
 <div class="gallery" data-gallery tabindex="0" aria-roledescription="carousel" aria-label="Photo gallery">
   <div class="gallery-stage">
-    <div class="gallery-counter" data-gallery-counter>1 / {{ $length }}</div>
+    <div class="gallery-top-controls">
+      <div class="gallery-counter" data-gallery-counter>1 / {{ $length }}</div>
+      <button type="button" class="gallery-expand-btn" data-gallery-fullscreen aria-label="View fullscreen" title="View fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h6v6"></path>
+          <path d="M9 21H3v-6"></path>
+          <path d="m21 3-7 7"></path>
+          <path d="m3 21 7-7"></path>
+        </svg>
+      </button>
+    </div>
 
     {{ range $index, $image := .images }}
     <div class="gallery-slide{{ if eq $index 0 }} is-active{{ end }}" data-gallery-slide="{{ $index }}">

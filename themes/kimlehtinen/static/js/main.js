@@ -185,6 +185,7 @@
       var thumbs = gallery.querySelectorAll('[data-gallery-thumb]');
       var prevBtn = gallery.querySelector('[data-gallery-prev]');
       var nextBtn = gallery.querySelector('[data-gallery-next]');
+      var fullscreenBtn = gallery.querySelector('[data-gallery-fullscreen]');
       var counter = gallery.querySelector('[data-gallery-counter]');
       var captionEl = gallery.querySelector('[data-gallery-caption]');
       var dateEl = gallery.querySelector('[data-gallery-date]');
@@ -193,6 +194,107 @@
       if (!slides.length) return;
 
       var activeIndex = 0;
+      var lightbox = null;
+      var lbImg = null;
+      var lbCounter = null;
+      var lbCaption = null;
+      var lbDate = null;
+
+      function updateLightbox() {
+        if (!lightbox || !lightbox.classList.contains('is-open')) return;
+        var activeSlideImg = slides[activeIndex].querySelector('img');
+        var activeThumb = thumbs[activeIndex];
+        if (lbImg && activeSlideImg) {
+          lbImg.src = activeSlideImg.getAttribute('src');
+          lbImg.alt = activeSlideImg.getAttribute('alt') || '';
+        }
+        if (lbCounter) {
+          lbCounter.textContent = (activeIndex + 1) + ' / ' + slides.length;
+        }
+        if (activeThumb) {
+          if (lbCaption) lbCaption.textContent = activeThumb.getAttribute('data-caption') || '';
+          if (lbDate) lbDate.textContent = activeThumb.getAttribute('data-date') || '';
+        }
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      function ensureLightbox() {
+        if (lightbox) return;
+        lightbox = document.createElement('div');
+        lightbox.className = 'gallery-lightbox';
+        lightbox.setAttribute('role', 'dialog');
+        lightbox.setAttribute('aria-modal', 'true');
+        lightbox.setAttribute('aria-label', 'Fullscreen photo viewer');
+        lightbox.innerHTML =
+          '<div class="gallery-lightbox-top">' +
+            '<div class="gallery-counter" data-lb-counter></div>' +
+            '<button type="button" class="gallery-lightbox-close" data-lb-close aria-label="Close fullscreen">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<line x1="18" y1="6" x2="6" y2="18"></line>' +
+                '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+              '</svg>' +
+            '</button>' +
+          '</div>' +
+          '<button type="button" class="gallery-btn gallery-btn-prev" data-lb-prev aria-label="Previous photo">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>' +
+          '</button>' +
+          '<div class="gallery-lightbox-body">' +
+            '<img class="gallery-lightbox-img" data-lb-img src="" alt="">' +
+          '</div>' +
+          '<button type="button" class="gallery-btn gallery-btn-next" data-lb-next aria-label="Next photo">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>' +
+          '</button>' +
+          '<div class="gallery-lightbox-caption">' +
+            '<p class="gallery-lightbox-caption-title" data-lb-caption></p>' +
+            '<p class="gallery-lightbox-caption-date" data-lb-date></p>' +
+          '</div>';
+
+        document.body.appendChild(lightbox);
+
+        lbImg = lightbox.querySelector('[data-lb-img]');
+        lbCounter = lightbox.querySelector('[data-lb-counter]');
+        lbCaption = lightbox.querySelector('[data-lb-caption]');
+        lbDate = lightbox.querySelector('[data-lb-date]');
+
+        lightbox.querySelector('[data-lb-close]').addEventListener('click', closeLightbox);
+        lightbox.querySelector('[data-lb-prev]').addEventListener('click', function () {
+          show(activeIndex - 1);
+        });
+        lightbox.querySelector('[data-lb-next]').addEventListener('click', function () {
+          show(activeIndex + 1);
+        });
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox || e.target.classList.contains('gallery-lightbox-body')) {
+            closeLightbox();
+          }
+        });
+
+        var lbTouchStartX = 0;
+        lightbox.addEventListener('touchstart', function (e) {
+          if (e.changedTouches && e.changedTouches.length) {
+            lbTouchStartX = e.changedTouches[0].clientX;
+          }
+        }, { passive: true });
+        lightbox.addEventListener('touchend', function (e) {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          var diff = e.changedTouches[0].clientX - lbTouchStartX;
+          if (Math.abs(diff) > 40) {
+            show(diff < 0 ? activeIndex + 1 : activeIndex - 1);
+          }
+        }, { passive: true });
+      }
+
+      function openLightbox() {
+        ensureLightbox();
+        lightbox.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        updateLightbox();
+      }
 
       function show(index) {
         activeIndex = (index + slides.length) % slides.length;
@@ -216,7 +318,34 @@
           if (captionEl) captionEl.textContent = activeThumb.getAttribute('data-caption') || '';
           if (dateEl) dateEl.textContent = activeThumb.getAttribute('data-date') || '';
         }
+
+        updateLightbox();
       }
+
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', openLightbox);
+      }
+
+      slides.forEach(function (slide) {
+        var img = slide.querySelector('img');
+        if (img) {
+          img.addEventListener('click', openLightbox);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox || !lightbox.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          show(activeIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          show(activeIndex + 1);
+        }
+      });
 
       if (prevBtn) {
         prevBtn.addEventListener('click', function () {
