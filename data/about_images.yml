@@ -1,4 +1,16 @@
 images:
+  - src: "/images/2026/2026-04-05-inter-asroma.jpg"
+    alt:
+      en: "Inter - AS Roma"
+      fi: "Inter - AS Roma"
+      sv: "Inter - AS Roma"
+    date: "2026-04-05"
+  - src: "/images/2026/2026-04-04-verona-fiorentina.jpg"
+    alt:
+      en: "Verona - Fiorentina"
+      fi: "Verona - Fiorentina"
+      sv: "Verona - Fiorentina"
+    date: "2026-04-04"
   - src: "/images/2025/2025-04-19-asroma-verona.jpg"
     alt:
       en: "AS Roma - Verona"
